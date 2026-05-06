@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Steps Dashboard Insights</title>
+    <style>
+        :root {
+            --bg-dark: #000000;
+            --card-bg: #1c1c1e;
+            --text-main: #ffffff;
+            --text-muted: #8e8e93;
+            --accent-green: #34c759;
+            --track-bg: #333333;
+            --blue-run: #5e5ce6;
+            --blue-walk: #32ade6;
+            --blue-climb: #0a84ff;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            display: flex;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 20px 0;
+        }
+
+        .dashboard {
+            width: 100%;
+            max-width: 400px;
+            padding: 0 20px;
+        }
+
+        /* Top Header */
+        .top-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        .top-header h1 { font-size: 24px; font-weight: 600; }
+        .view-more { 
+            color: var(--text-muted); 
+            font-size: 16px; 
+            text-decoration: none; 
+            cursor: default; /* Indicates it's not meant to be clicked */
+        }
+
+        /* Navigation */
+        .nav-tabs {
+            display: flex;
+            justify-content: space-around;
+            margin-bottom: 30px;
+            color: var(--text-muted);
+            font-size: 16px;
+        }
+        .nav-tabs span { 
+            padding-bottom: 5px; 
+            cursor: pointer;
+            transition: color 0.2s;
+        }
+        .nav-tabs span:hover {
+            color: #ffffff;
+        }
+        .nav-tabs .active { 
+            color: var(--accent-green) !important; 
+            border-bottom: 2px solid var(--accent-green); 
+        }
+
+        /* Main Steps Area */
+        .main-stats { text-align: center; margin-bottom: 20px; }
+        .step-icon-badge {
+            background-color: #1e3a24;
+            color: var(--accent-green);
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 14px;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            margin-bottom: 10px;
+        }
+        .step-count {
+            font-size: 56px;
+            font-weight: 300;
+            display: flex;
+            align-items: baseline;
+            justify-content: center;
+            gap: 5px;
+            transition: opacity 0.3s ease;
+        }
+        .step-count span { font-size: 20px; color: var(--text-muted); }
+
+        /* Cards */
+        .card {
+            background-color: var(--card-bg);
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 15px;
+        }
+        .card-header {
+            font-size: 18px;
+            font-weight: 500;
+            margin-bottom: 15px;
+        }
+
+        /* Breakdown Chart */
+        .breakdown-bar {
+            display: flex;
+            height: 6px;
+            border-radius: 3px;
+            overflow: hidden;
+            margin-bottom: 20px;
+            gap: 2px;
+            background-color: var(--track-bg);
+        }
+        .bd-run { background-color: var(--blue-run); width: 10%; transition: width 0.5s; }
+        .bd-walk { background-color: var(--blue-walk); width: 85%; transition: width 0.5s; }
+        .bd-climb { background-color: var(--blue-climb); width: 5%; transition: width 0.5s; }
+
+        .breakdown-stats {
+            display: flex;
+            justify-content: space-around;
+            text-align: center;
+        }
+        .bd-stat-icon { font-size: 24px; margin-bottom: 5px; }
+        .bd-stat-pct { font-size: 22px; font-weight: 500; margin-bottom: 2px; }
+        .bd-stat-label { font-size: 13px; color: var(--text-muted); }
+        .color-run { color: var(--blue-run); }
+        .color-walk { color: var(--blue-walk); }
+        .color-climb { color: var(--blue-climb); }
+
+        /* Goal Progress */
+        .progress-text { font-size: 24px; font-weight: 500; margin-bottom: 10px;}
+        .progress-text span { font-size: 14px; color: var(--text-muted); }
+        .progress-track {
+            height: 12px;
+            background-color: var(--track-bg);
+            border-radius: 6px;
+            margin-bottom: 15px;
+            overflow: hidden;
+        }
+        .progress-fill {
+            height: 100%;
+            background-color: var(--accent-green);
+            width: 16.76%;
+            border-radius: 6px;
+        }
+        .goal-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: var(--text-muted);
+            font-size: 14px;
+        }
+        .btn-go {
+            background-color: #333;
+            color: var(--accent-green);
+            border: none;
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.2s, transform 0.1s;
+        }
+        .btn-go:hover { background-color: #444; }
+        .btn-go:active { transform: scale(0.95); }
+
+        /* Small Data Cards */
+        .data-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+        }
+        .data-card-title { color: var(--text-muted); font-size: 14px; margin-bottom: 5px; }
+        .data-value { font-size: 28px; font-weight: 500; }
+        .data-unit { font-size: 16px; color: var(--text-muted); }
+        .data-sub { font-size: 14px; color: var(--text-muted); }
+
+        .footer-note {
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 12px;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="dashboard">
+        
+        <!-- Top Header -->
+        <div class="top-header">
+            <h1>Insights</h1>
+            <a href="#" class="view-more" onclick="event.preventDefault();">View more ></a>
+        </div>
+
+        <!-- Navigation Tabs -->
+        <div class="nav-tabs" id="time-tabs">
+            <span class="active" data-period="day">Day</span>
+            <span data-period="week">Week</span>
+            <span data-period="month">Month</span>
+            <span data-period="year">Year</span>
+        </div>
+
+        <!-- Main Steps Area -->
+        <div class="main-stats">
+            <div class="step-icon-badge">👟 Steps</div>
+            <div class="step-count" id="main-step-count">1,676 <span>steps</span></div>
+        </div>
+
+        <!-- Steps Breakdown Card -->
+        <div class="card">
+            <div class="card-header">Steps breakdown</div>
+            
+            <div class="breakdown-bar">
+                <div class="bd-run" id="bar-run"></div>
+                <div class="bd-walk" id="bar-walk"></div>
+                <div class="bd-climb" id="bar-climb"></div>
+            </div>
+
+            <div class="breakdown-stats">
+                <div>
+                    <div class="bd-stat-icon color-run">🏃</div>
+                    <div class="bd-stat-pct color-run" id="pct-run">10%</div>
+                    <div class="bd-stat-label">Run</div>
+                </div>
+                <div>
+                    <div class="bd-stat-icon color-walk">🚶</div>
+                    <div class="bd-stat-pct color-walk" id="pct-walk">85%</div>
+                    <div class="bd-stat-label">Walking</div>
+                </div>
+                <div>
+                    <div class="bd-stat-icon color-climb">🧗</div>
+                    <div class="bd-stat-pct color-climb" id="pct-climb">5%</div>
+                    <div class="bd-stat-label">Climbing</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Goal Progress Card -->
+        <div class="card">
+            <div class="card-header">Goal progress</div>
+            <div class="progress-text"><span style="color: white; font-size: 24px;" id="progress-current">1,676</span><span>/10,000 steps</span></div>
+            <div class="progress-track">
+                <div class="progress-fill"></div>
+            </div>
+            <div class="goal-footer">
+                <span id="steps-away">8,324 steps away</span>
+                <button class="btn-go" id="go-button">GO</button>
+            </div>
+        </div>
+
+        <!-- Calories Card -->
+        <div class="card">
+            <div class="data-card-title">Calories</div>
+            <div class="data-row">
+                <div><span class="data-value" id="cal-value">37</span> <span class="data-unit">kcal</span></div>
+                <div class="data-sub">Equivalent to 1 egg</div>
+            </div>
+        </div>
+
+        <!-- Distance Card -->
+        <div class="card">
+            <div class="data-card-title">Distance</div>
+            <div><span class="data-value" id="dist-value">1.21</span> <span class="data-unit">km</span></div>
+        </div>
+
+        <div class="footer-note">
+            Data above is calculated based on your step count.
+        </div>
+
+    </div>
+
+    <!-- JavaScript to make things functional -->
+    <script>
+        // Dummy data for different time periods to show the tabs working
+        const trackingData = {
+            day: {
+                steps: '1,676',
+                run: 10, walk: 85, climb: 5,
+                calories: 37,
+                distance: 1.21
+            },
+            week: {
+                steps: '12,450',
+                run: 15, walk: 70, climb: 15,
+                calories: 320,
+                distance: 8.5
+            },
+            month: {
+                steps: '54,200',
+                run: 20, walk: 60, climb: 20,
+                calories: 1450,
+                distance: 38.2
+            },
+            year: {
+                steps: '680,100',
+                run: 25, walk: 50, climb: 25,
+                calories: 18200,
+                distance: 450.6
+            }
+        };
+
+        // 1. Make Navigation Tabs Functional
+        const tabs = document.querySelectorAll('#time-tabs span');
+        const mainStepCount = document.getElementById('main-step-count');
+        const progressCurrent = document.getElementById('progress-current');
+        const stepsAway = document.getElementById('steps-away');
+        
+        tabs.forEach(tab => {
+            tab.addEventListener('click', function() {
+                // Remove active class from all tabs
+                tabs.forEach(t => t.classList.remove('active'));
+                
+                // Add active class to the clicked tab
+                this.classList.add('active');
+                
+                // Fetch the period string (day, week, month, year)
+                const period = this.getAttribute('data-period');
+                const data = trackingData[period];
+
+                // Update UI with new data
+                mainStepCount.innerHTML = `${data.steps} <span>steps</span>`;
+                progressCurrent.innerText = data.steps;
+                
+                // Update Breakdown Percentages
+                document.getElementById('pct-run').innerText = `${data.run}%`;
+                document.getElementById('pct-walk').innerText = `${data.walk}%`;
+                document.getElementById('pct-climb').innerText = `${data.climb}%`;
+
+                // Update Breakdown Bars
+                document.getElementById('bar-run').style.width = `${data.run}%`;
+                document.getElementById('bar-walk').style.width = `${data.walk}%`;
+                document.getElementById('bar-climb').style.width = `${data.climb}%`;
+
+                // Update Calories and Distance
+                document.getElementById('cal-value').innerText = data.calories;
+                document.getElementById('dist-value').innerText = data.distance;
+                
+                // Update "steps away" text based on 10,000 goal (simplified for demo)
+                let rawSteps = parseInt(data.steps.replace(/,/g, ''));
+                if (rawSteps < 10000) {
+                    stepsAway.innerText = `${(10000 - rawSteps).toLocaleString()} steps away`;
+                } else {
+                    stepsAway.innerText = `Goal Achieved!`;
+                }
+            });
+        });
+
+        // 2. Make the "GO" button functional
+        const goButton = document.getElementById('go-button');
+        goButton.addEventListener('click', function() {
+            alert('Workout started! Get out there and hit your step goal!');
+        });
+    </script>
+</body>
+</html>
